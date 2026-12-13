@@ -42,11 +42,11 @@
 .mb-time { text-align: right; min-width: 64px; line-height: 1.1; }
 .mb-time b { display: block; font-size: 24px; font-family: var(--num); }
 .mb-time small { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
-.mb-task { margin: 12px 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; font-weight: 700; font-size: 16px; }
+.mb-task { margin: auto 0 8px; padding-top: 12px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; font-weight: 700; font-size: 16px; }
 .mb-task b { color: var(--accent); font-size: 20px; margin: 0 2px; }
 .mb-task em { font-style: normal; font-size: 12px; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; vertical-align: 2px; }
 .mb-count { font-size: 13px; color: var(--ink-2); font-family: var(--num); letter-spacing: .04em; }
-.mb-boardwrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--board);
+.mb-boardwrap { flex: 0 1 auto; min-height: min(34vh, 300px); display: flex; align-items: center; justify-content: center; background: var(--board);
   border: 1px solid var(--board-line); border-radius: var(--radius); padding: 10px 6px; touch-action: none;
   background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 7px); }
 .mb-board { width: 100%; }
@@ -64,14 +64,15 @@
 .mb-status.ng::before { content: "× "; }
 .mb-status.warn { color: var(--gold); }
 .mb-status.warn::before { content: "! "; }
-.mb-ctrl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mb-ctrl { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .mb-ctrl .btn { min-height: 54px; padding: 6px 4px; font-size: 15px; flex-direction: column; gap: 0; line-height: 1.2; }
 .mb-ctrl small { font-size: 11px; color: var(--ink-2); font-weight: 600; }
 #mb-hint { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 
 /* つまんでいる棒（指の少し上に浮く） */
 .mb-drag { position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none; will-change: transform; }
-.mb-drag svg { overflow: visible; display: block; transform: scale(1.12); filter: drop-shadow(0 10px 8px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(232,165,75,.35)); transition: transform .12s; }
+.mb-drag svg { overflow: visible; display: block; transform: scale(1.18) rotate(-7deg); filter: drop-shadow(0 14px 10px rgba(0,0,0,.6)) drop-shadow(0 0 7px rgba(232,165,75,.45)); transition: transform .12s; }
+.mb-drag.snap svg { transform: scale(1.1) rotate(0); }
 .stick.lifted .st-shadow { opacity: 0; }
 
 /* ステージ一覧 */

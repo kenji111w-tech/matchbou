@@ -420,12 +420,14 @@
       render();
     }
     drawDrag(cx, cy, vert);
+    dragEl.classList.toggle('snap', !!hot);
   }
   function dropDrag() {
     if (!S || !S.drag) return;
     var d = S.drag;
     S.drag = null;
     dragEl.hidden = true;
+    dragEl.classList.remove('snap');
     var err = d.hot ? tryMove(d.from, d.hot) : 'cancel';
     if (err === 'same' || err === 'cancel') { render(); if (err === 'cancel') HM.sound.play('back'); return; }
     if (err) { status(err, 'warn'); shake(); HM.sound.play('nope'); render(); return; }
