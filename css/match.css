@@ -1,0 +1,110 @@
+/* マッチ棒パズル（色は theme.css の変数） */
+.start-sub { display: block; font-size: 12px; letter-spacing: .1em; font-weight: 700; opacity: .8; }
+#start { flex-direction: column; gap: 0; line-height: 1.15; }
+.mb-ready-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.mb-ready-btns .btn { flex-direction: column; gap: 0; min-height: 60px; background: var(--card); line-height: 1.25; }
+.mb-ready-btns .btn small { font-size: 11px; color: var(--ink-2); font-weight: 600; }
+#open-daily { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+
+/* 盤面の絵 */
+.mb-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.stick .st-wood { fill: var(--wood); }
+.stick .st-grain { fill: var(--wood-grain); }
+.stick .st-head { fill: var(--head); }
+.stick .st-shadow { fill: rgba(0,0,0,.45); }
+.stick.moved .st-wood { fill: color-mix(in srgb, var(--wood) 85%, var(--accent)); }
+.stick.fixed .st-wood { fill: var(--wood-dark); }
+.stick.hint .st-wood { animation: hintp 1s ease-in-out infinite; }
+.stick.hint { filter: drop-shadow(0 0 4px var(--accent)); }
+@keyframes hintp { 50% { fill: var(--accent); } }
+.ghost rect { fill: var(--ghost); }
+.slot rect { fill: none; stroke: transparent; stroke-width: 2; stroke-dasharray: 5 4; }
+.mb-svg.dragging .slot rect { stroke: var(--slot); fill: rgba(232,165,75,.05); }
+.slot.hot rect, .mb-svg.dragging .slot.hot rect { stroke: var(--accent); stroke-dasharray: none; stroke-width: 3; fill: rgba(232,165,75,.28); }
+.slot.hint rect { stroke: var(--accent); stroke-dasharray: 3 3; stroke-width: 2.5; animation: blinkS 1s ease-in-out infinite; }
+@keyframes blinkS { 50% { opacity: .3; } }
+.mb-svg.solved .stick .st-head { fill: var(--head-hi); }
+.mb-svg.solved .stick { filter: drop-shadow(0 0 5px rgba(255,170,80,.7)); }
+
+/* タイトルの絵 */
+.mb-hero { position: relative; padding: 20px 22px 6px; background: radial-gradient(120% 90% at 50% 10%, #2a2118, var(--card) 70%); }
+.mb-hero .hero-svg { max-height: 140px; margin: 0 auto; width: 86%; }
+.hero-q { display: inline-block; margin-top: 8px; font-size: 12px; letter-spacing: .2em; color: var(--accent); font-weight: 800; }
+
+/* プレイ画面 */
+.mb-play { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; user-select: none; -webkit-user-select: none;
+  padding: calc(8px + var(--sat)) calc(12px + var(--sar)) calc(10px + var(--sab)) calc(12px + var(--sal)); max-width: 560px; margin: 0 auto; }
+.mb-top { display: flex; align-items: center; gap: 8px; }
+.mb-top .iconbtn { width: auto; padding: 0 14px; height: 42px; font-size: 14px; font-weight: 700; }
+.mb-title { flex: 1; min-width: 0; text-align: center; line-height: 1.2; }
+.mb-title b { display: block; font-size: 19px; letter-spacing: .06em; }
+.mb-title small { display: block; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mb-time { text-align: right; min-width: 64px; line-height: 1.1; }
+.mb-time b { display: block; font-size: 24px; font-family: var(--num); }
+.mb-time small { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.mb-task { margin: 12px 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; font-weight: 700; font-size: 16px; }
+.mb-task b { color: var(--accent); font-size: 20px; margin: 0 2px; }
+.mb-task em { font-style: normal; font-size: 12px; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; vertical-align: 2px; }
+.mb-count { font-size: 13px; color: var(--ink-2); font-family: var(--num); letter-spacing: .04em; }
+.mb-boardwrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--board);
+  border: 1px solid var(--board-line); border-radius: var(--radius); padding: 10px 6px; touch-action: none;
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 7px); }
+.mb-board { width: 100%; }
+.mb-board .mb-svg { max-height: 46vh; }
+.mb-tray { display: flex; align-items: center; gap: 10px; margin-top: 10px; min-height: 58px; padding: 6px 12px; border: 2px dashed var(--line); border-radius: var(--radius); touch-action: none; background: var(--bg-2); }
+.mb-tray.hot { border-color: var(--accent); border-style: solid; background: color-mix(in srgb, var(--accent) 12%, var(--bg-2)); }
+.mb-tray.hint { border-color: var(--accent); animation: blinkS 1s ease-in-out infinite; }
+.mb-tray-label { font-size: 12px; font-weight: 800; color: var(--ink-2); letter-spacing: .1em; writing-mode: horizontal-tb; flex: none; }
+.mb-tray-sticks { flex: 1; display: flex; gap: 8px; align-items: center; min-height: 40px; }
+.tray-stick { width: 64px; height: 24px; }
+.tray-empty { font-size: 13px; color: var(--ink-2); }
+.mb-status { min-height: 26px; margin: 8px 0 6px; text-align: center; font-weight: 700; font-size: 15px; color: var(--ink-2); }
+.mb-status.ok { color: var(--good); font-size: 18px; letter-spacing: .06em; }
+.mb-status.ok::before { content: "○ "; }
+.mb-status.ng::before { content: "× "; }
+.mb-status.warn { color: var(--gold); }
+.mb-status.warn::before { content: "! "; }
+.mb-ctrl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mb-ctrl .btn { min-height: 54px; padding: 6px 4px; font-size: 15px; flex-direction: column; gap: 0; line-height: 1.2; }
+.mb-ctrl small { font-size: 11px; color: var(--ink-2); font-weight: 600; }
+#mb-hint { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+
+/* つまんでいる棒（指の少し上に浮く） */
+.mb-drag { position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none; will-change: transform; }
+.mb-drag svg { overflow: visible; display: block; transform: scale(1.12); filter: drop-shadow(0 10px 8px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(232,165,75,.35)); transition: transform .12s; }
+.stick.lifted .st-shadow { opacity: 0; }
+
+/* ステージ一覧 */
+.st-chap h3 { display: flex; justify-content: space-between; gap: 6px; color: var(--ink) !important; font-size: 14px !important; }
+.st-chap h3 span { color: var(--ink-2); font-weight: 600; font-family: var(--num); }
+.st-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.st-btn { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); font: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; padding: 2px 0; touch-action: manipulation; }
+.st-btn b { font-size: 16px; font-family: var(--num); }
+.st-btn small { font-size: 9px; color: var(--ink-2); letter-spacing: -.05em; }
+.st-btn.done { background: var(--card-2); }
+.st-btn.done small { color: var(--accent); }
+.st-btn.cur { border: 2px solid var(--accent); }
+.st-btn:disabled { opacity: .35; cursor: default; }
+
+/* 結果 */
+.mb-stars { font-size: 34px; letter-spacing: .14em; line-height: 1.1; margin-top: 4px; }
+.mb-stars span { color: var(--line); }
+.mb-stars span.on { color: var(--gold); }
+.mb-sub { font-size: 15px; color: var(--ink-2); font-weight: 700; font-family: var(--num); }
+.mb-eq-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+.mb-mini { background: var(--board); border-radius: 8px; padding: 6px; }
+.mb-arrow { color: var(--accent); font-weight: 900; }
+.mb-eq-text { text-align: center; margin: 6px 0 0; font-family: var(--num); font-size: 18px; }
+.mb-eq-text span { color: var(--ink-2); text-decoration: line-through; }
+
+/* お手本 */
+.tut-board { background: var(--board); border: 1px solid var(--board-line); border-radius: 12px; padding: 18px 10px; }
+.tut-board .stick { transition: transform .3s; }
+
+@media (max-width: 350px) {
+  .st-grid { grid-template-columns: repeat(5, 1fr); }
+  .mb-task { font-size: 14px; }
+  .mb-ctrl .btn { font-size: 14px; }
+}
+#res-num .mb-stars { font-size: 48px; margin: 0; }

@@ -1,0 +1,39 @@
+/* テーマ（ブランドの見た目はここだけで差し替える）
+ * 色・書体・角の丸み・ボタンの形・ロゴの位置。ゲームの css は この変数だけを使う。
+ * 「ほかのゲーム」ボタンの場所：タイトル画面の右上（設定ボタンの左）#other-games-slot を空けてある。 */
+:root {
+  /* 地の色 */
+  --bg: #0f0d0b;
+  --bg-2: #15120f;
+  --card: #1c1814;
+  --card-2: #26201a;
+  --ink: #f1ece4;
+  --ink-2: #a89d8e;
+  --line: #352d25;
+  /* 差し色（1色） */
+  --accent: #e8a54b;
+  --accent-ink: #1f1405;
+  --good: #7fcf8b;
+  --bad: #ff7b63;
+  --gold: #f2c14e;
+  /* 書体・形 */
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --num: "Avenir Next Condensed", "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", var(--font);
+  --radius: 14px;
+  --btn-radius: 12px;
+  --logo-align: left;
+  /* マッチ（このゲームの絵の色） */
+  --wood: #e6cc9a;
+  --wood-dark: #b99863;
+  --wood-grain: rgba(120, 86, 40, .35);
+  --head: #c9472f;
+  --head-hi: #e86a4c;
+  --board: #191511;
+  --board-line: #2c251e;
+  --ghost: rgba(241, 236, 228, .07);
+  --slot: rgba(232, 165, 75, .28);
+}
+.btn { border-radius: var(--btn-radius); }
+.title-logo { text-align: var(--logo-align); }
+.other-games-slot { display: inline-block; min-width: 0; }
+.other-games-slot:empty { width: 0; }

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>マッチ棒パズル</title>
+<meta name="description" content="まちがった式のマッチを指で動かして、正しい式に。答えがひとつだけの108問と、毎日かわる今日の1問。">
+<meta name="theme-color" content="#0f0d0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="マッチ棒パズル">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/match.css">
+</head>
+<body>
+<section class="screen wrap" id="scr-ready"></section>
+
+<section class="screen mb-play" id="scr-play" hidden>
+  <div class="mb-top">
+    <button class="iconbtn" id="quit" aria-label="中断">中断</button>
+    <div class="mb-title"><b id="mb-name">第1問</b><small id="mb-chap"></small></div>
+    <div class="mb-time" aria-label="経過時間"><b id="mb-time">0:00</b><small id="mb-par"></small></div>
+  </div>
+  <div class="mb-task"><span id="mb-task">1本動かして 正しい式に</span><span class="mb-count" id="mb-count"></span></div>
+  <div class="mb-boardwrap" id="mb-boardwrap"><div class="mb-board" id="mb-board"></div></div>
+  <div class="mb-tray" id="mb-tray" hidden><span class="mb-tray-label">置き場</span><div class="mb-tray-sticks" id="mb-tray-sticks"></div></div>
+  <p class="mb-status" id="mb-status" aria-live="polite"></p>
+  <div class="mb-ctrl">
+    <button class="btn" id="mb-undo">1手戻す</button>
+    <button class="btn" id="mb-reset">やり直し</button>
+    <button class="btn" id="mb-hint">ヒント<small id="mb-hints"></small></button>
+  </div>
+</section>
+<div class="mb-drag" id="mb-drag" hidden></div>
+
+<section class="screen wrap" id="scr-result" hidden></section>
+
+<div id="modals"></div>
+
+<script>window.HM_APP = { id: 'match', key: 'matchbou.v1' };</script>
+<script src="js/core.js"></script>
+<script src="js/games.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/mb-logic.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/match.js"></script>
+</body>
+</html>
