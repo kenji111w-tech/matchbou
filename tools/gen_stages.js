@@ -20,8 +20,10 @@ const rnd = rng(SEED);
 const out = [];
 const seen = new Set();
 for (const ch of [1, 2, 3, 4]) {
-  const list = [];
+  const byType = [];
   for (const [type, n] of QUOTA[ch]) {
+  const list = [];
+  byType.push(list);
   let guard = 0, got = 0;
   while (got < n && guard++ < 5000) {
     const p = MB.makePuzzle(rnd, ch, 4000, type);
@@ -36,10 +38,16 @@ for (const ch of [1, 2, 3, 4]) {
     got++;
   }
   }
-  // やさしい順：けたの少ない順 → 動かす本数
-  list.sort((a, b) => a.cells.length - b.cells.length || (a.type === 'move2') - (b.type === 'move2'));
-  list.forEach(p => out.push(p));
-  console.error('章' + ch + ': ' + list.length + '問');
+  // 種類ごとに やさしい順（けたの少ない順）にして、種類を 交互に 並べる（多い種類は 割合で）
+  byType.forEach(l => l.sort((a, b) => a.cells.length - b.cells.length));
+  const total = byType.reduce((n, l) => n + l.length, 0);
+  const taken = byType.map(() => 0);
+  for (let k = 0; k < total; k++) {
+    let bi = -1, bv = Infinity;
+    byType.forEach((l, i) => { if (taken[i] < l.length) { const v = (taken[i] + 0.5) / l.length; if (v < bv) { bv = v; bi = i; } } });
+    out.push(byType[bi][taken[bi]++]);
+  }
+  console.error('章' + ch + ': ' + total + '問');
 }
 const lines = out.map(p => JSON.stringify({ ch: p.ch, type: p.type, twist: p.twist, cells: p.cells, init: p.init, ans: p.ans }));
 const js = '/* 自動生成（node tools/gen_stages.js ' + SEED + '）。答えが1つだけの問題 ' + out.length + '問。手で書きかえない。 */\n' +
