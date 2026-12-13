@@ -652,6 +652,9 @@
     HM.sound.play('tap');
     startStage(+b.getAttribute('data-stage'));
   });
+  // 「今日の1問」「ステージ一覧」は 大きなボタンの 下に
+  var rb = document.querySelector('.mb-ready-btns'), ra = document.querySelector('.ready-actions');
+  if (rb && ra) ra.parentNode.insertBefore(rb, ra.nextSibling);
   $('#open-stages').addEventListener('click', openStages);
   $('#open-daily').addEventListener('click', startDaily);
   // 「続きから」は いつも まだ解いていない最初の問題から

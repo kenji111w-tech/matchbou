@@ -2,6 +2,7 @@
 .start-sub { display: block; font-size: 12px; letter-spacing: .1em; font-weight: 700; opacity: .8; }
 #start { flex-direction: column; gap: 0; line-height: 1.15; }
 .mb-ready-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.ready-actions + .mb-ready-btns { margin-top: 10px; }
 .mb-ready-btns .btn { flex-direction: column; gap: 0; min-height: 60px; background: var(--card); line-height: 1.25; }
 .mb-ready-btns .btn small { font-size: 11px; color: var(--ink-2); font-weight: 600; }
 #open-daily { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
@@ -14,8 +15,9 @@
 .stick .st-shadow { fill: rgba(0,0,0,.45); }
 .stick.moved .st-wood { fill: color-mix(in srgb, var(--wood) 85%, var(--accent)); }
 .stick.fixed .st-wood { fill: var(--wood-dark); }
-.stick.hint .st-wood { animation: hintp 1s ease-in-out infinite; }
-.stick.hint { filter: drop-shadow(0 0 4px var(--accent)); }
+.stick.hint .st-wood { animation: hintp 1s ease-in-out infinite; stroke: var(--accent); stroke-width: 3; }
+.stick.hint .st-head { stroke: #fff; stroke-width: 2; }
+.stick.hint { filter: drop-shadow(0 0 6px var(--accent)) drop-shadow(0 0 2px var(--accent)); }
 @keyframes hintp { 50% { fill: var(--accent); } }
 .ghost rect { fill: var(--ghost); }
 .slot rect { fill: none; stroke: transparent; stroke-width: 2; stroke-dasharray: 5 4; }
