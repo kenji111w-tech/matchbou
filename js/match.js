@@ -604,6 +604,8 @@
     modes: [{ id: 'stage', label: 'ステージ' }, { id: 'daily', label: '今日の1問' }],
     mode: function () { return playMode; },
     catch: '答えはひとつ。動かすのは、ほんの1本',
+    kyuTut: 'マッチ棒を うごかして、正しい式に しよう',
+    kyuResult: 'おみごと！ ひらめいたね',
     hero: heroSVG(),
     startLabel: '続きから',
     readyExtra: '<div class="mb-ready-btns"><button class="btn" id="open-daily"><b>今日の1問</b><small id="daily-sub"></small></button>' +
