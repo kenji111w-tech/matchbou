@@ -313,6 +313,8 @@
         [mode === 'stage' ? clearedCount() + '<small>/' + STAGES.length + '</small>' : HM.store.stat(GID, 'dailyCount') + '<small>回</small>', mode === 'stage' ? '解いた問題' : '今日の1問 通算', 'res-prog']],
       notes: notes,
       shareLines: share,
+      cardScore: fmtT(t), cardUnit: '', cardStars: st, cardStarMax: 3,
+      cardLines: [mode === 'daily' ? '今日の1問' : '第' + (idx + 1) + '問・' + MB.TYPE_LABEL[P.type], before + ' → ' + after, S.hints ? 'ヒント ' + S.hints + '回' : 'ヒントなし'],
       afterShow: function () {
         var cmp = $('#res-cmp'); if (cmp) cmp.hidden = true;
         $('#res-num').innerHTML = starHTML; // 大きな数字の代わりに ★を出す
@@ -675,7 +677,7 @@
 
   /* ---------- テスト用の窓口（遊びには使わない） ---------- */
   window.__mb = {
-    C: C, STAGES: STAGES,
+    G: G, C: C, STAGES: STAGES,
     state: function () {
       if (!S) return null;
       var r = MB.read(P.cells, S.masks), c = counts(S.masks);
