@@ -1,5 +1,6 @@
 /* ステージを 作り直す:  node tools/gen_stages.js [シード]
- * 章ごとに 決まった数を 生成し、答えが1つだけ（全探索）のものだけを js/stages.js に 固定する。 */
+ * 章ごとに 決まった数を 生成し、答えが1つだけ（全探索）のものだけを js/stages.js に 固定する。
+ * そのあと tools/handmade.js の 手で作った問題で、書いてある番号を 入れかえる（番号は ずらさない＝ほかの問題の記録は そのまま）。 */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -49,8 +50,36 @@ for (const ch of [1, 2, 3, 4]) {
   }
   console.error('章' + ch + ': ' + total + '問');
 }
-const lines = out.map(p => JSON.stringify({ ch: p.ch, type: p.type, twist: p.twist, cells: p.cells, init: p.init, ans: p.ans }));
-const js = '/* 自動生成（node tools/gen_stages.js ' + SEED + '）。答えが1つだけの問題 ' + out.length + '問。手で書きかえない。 */\n' +
-  'window.MB_STAGES = [\n' + lines.join(',\n') + '\n];\n';
+// ---- 手で作った問題で 入れかえる（tools/handmade.js）
+function parse(text) {
+  const cells = [], masks = [];
+  for (const c of text) {
+    if (/\d/.test(c)) { cells.push('d'); masks.push(MB.D_MASK[+c]); }
+    else { cells.push('s'); masks.push(MB.SYM_MASK[c]); }
+  }
+  return { cells: cells.join(''), masks };
+}
+const HAND = require('./handmade.js');
+const changed = [];
+for (const h of HAND) {
+  const q = parse(h.q), a = parse(h.a), old = out[h.no - 1];
+  if (!old) throw new Error('番号がない: ' + h.no);
+  if (q.cells !== a.cells) throw new Error('形がちがう: ' + h.no);
+  const p = { ch: old.ch, type: h.type, twist: h.twist ? 1 : 0, cells: q.cells, init: q.masks, ans: a.masks };
+  if (!MB.read(p.cells, p.init)) p.odd = 1; // 式になっていない形（＝が ない・2つ）から始まる
+  const sols = MB.solve(p);
+  if (sols.length !== 1 || sols[0].join() !== p.ans.join()) throw new Error('答えが1つでない: 第' + h.no + '問 ' + h.q + ' → ' + sols.map(m => MB.show(p.cells, m)).join(' / '));
+  if (!MB.isUnique(p)) throw new Error('少ない本数で解ける・はじめから成り立つ: 第' + h.no + '問 ' + h.q);
+  out[h.no - 1] = p;
+  changed.push(h.no);
+}
+const keys = new Set(out.map(p => p.cells + ':' + p.init.join(',') + ':' + p.type));
+if (keys.size !== out.length) throw new Error('同じ問題がある');
+changed.sort((x, y) => x - y);
+const lines = out.map(p => JSON.stringify(Object.assign({ ch: p.ch, type: p.type, twist: p.twist, cells: p.cells, init: p.init, ans: p.ans }, p.odd ? { odd: 1 } : {})));
+const js = '/* 自動生成（node tools/gen_stages.js ' + SEED + '）。答えが1つだけの問題 ' + out.length + '問（うち ' + changed.length + '問は tools/handmade.js の 手で作った問題）。手で書きかえない。 */\n' +
+  'window.MB_STAGES = [\n' + lines.join(',\n') + '\n];\n' +
+  '/* 問題を入れかえた回（rev）と、その回に 入れかえた問題の番号（1から）。記録は その問題のぶんだけ 最初からにする（js/match.js） */\n' +
+  'window.MB_STAGES_REV = ' + JSON.stringify({ rev: 2, changed: changed }) + ';\n';
 fs.writeFileSync(path.join(__dirname, '..', 'js', 'stages.js'), js);
-console.error('合計 ' + out.length + '問');
+console.error('合計 ' + out.length + '問（手で作った問題 ' + changed.length + '問）');

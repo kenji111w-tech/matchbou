@@ -18,7 +18,7 @@
   var SEGPOS = [ // a b c d e f g ： [x, y, たて?]
     [32, 10, 0], [56, 35, 1], [56, 85, 1], [32, 110, 0], [8, 85, 1], [8, 35, 1], [32, 60, 0]
   ];
-  var SYMPOS = [[25, 60, 0], [25, 60, 1], [25, 47, 0], [25, 73, 0]]; // M V T B
+  var SYMPOS = [[25, 60, 0], [25, 60, 1], [25, 44, 0], [25, 76, 0]]; // M V T B（＝の2本は 少し はなす：指で ねらい分けやすいように）
 
   function stars(chNo, t, hints) {
     var par = C.PAR[chNo - 1] || 45;
@@ -65,6 +65,43 @@
     return [a, b];
   }
   function chapterDone(no) { var r = chapterRange(no); if (r[0] < 0) return false; for (var i = r[0]; i <= r[1]; i++) if (!starOf(i)) return false; return true; }
+
+  /* ---------- 問題の入れかえ（2026-12-23：30問を 手で作った問題に）----------
+   * 入れかえた番号の ★とタイムだけ 最初からにする。もとの記録は 写しを残す（localStorage の matchbou.stages1.archive と、記録の中の progV1 / timesV1）。
+   * ほかの問題の記録・統計・実績・今日の1問は さわらない。お知らせは 1回だけ。 */
+  var REV = window.MB_STAGES_REV || { rev: 1, changed: [] };
+  var ARCHIVE_KEY = 'matchbou.stages1.archive';
+  function migrateStages() {
+    var have = HM.store.getExtra(GID, 'stagesRev', 0);
+    if (typeof have !== 'number') have = 0;
+    if (have >= REV.rev) return;
+    var prog0 = HM.store.getExtra(GID, 'prog', ''), times0 = HM.store.getExtra(GID, 'times', '');
+    var played = typeof prog0 === 'string' && /[1-3]/.test(prog0);
+    if (played) {
+      var p = progStr(), t = times(), lost = 0;
+      REV.changed.forEach(function (no) {
+        var i = no - 1;
+        if (i < 0 || i >= STAGES.length) return;
+        if (p[i] !== '0') lost++;
+        p = p.slice(0, i) + '0' + p.slice(i + 1);
+        t[i] = 0;
+      });
+      if (HM.store.getExtra(GID, 'progV1', null) === null) {
+        HM.store.setExtra(GID, 'progV1', prog0);
+        HM.store.setExtra(GID, 'timesV1', typeof times0 === 'string' ? times0 : '');
+      }
+      try {
+        if (HM.store.available() && window.localStorage.getItem(ARCHIVE_KEY) === null) {
+          window.localStorage.setItem(ARCHIVE_KEY, JSON.stringify({ rev: 1, date: HM.today(), prog: prog0, times: typeof times0 === 'string' ? times0 : '', changed: REV.changed }));
+        }
+      } catch (e) { /* 写しが 書けなくても 記録の中の progV1 が ある */ }
+      HM.store.setExtra(GID, 'prog', p);
+      HM.store.setExtra(GID, 'times', t.join(','));
+      HM.store.setExtra(GID, 'stagesNews', lost + 1); // お知らせ待ち（1 + 最初からになった問題の数）
+    }
+    HM.store.setExtra(GID, 'stagesRev', REV.rev);
+  }
+  migrateStages();
 
   var cursor = firstUnsolved();
   var playMode = 'stage';
@@ -131,9 +168,9 @@
   var P = null;     // いまの問題
   var S = null;     // { masks, tray, hist:[], hints, t0, done, label }
   var timerT = 0;
-  var LIM = { move1: [1, 1], move2: [2, 2], take: [1, 0], add: [0, 1] };
-  var TRAY0 = { move1: 0, move2: 0, take: 0, add: 1 };
-  var TRAY_END = { move1: 0, move2: 0, take: 1, add: 0 };
+  var LIM = { move1: [1, 1], move2: [2, 2], move3: [3, 3], take: [1, 0], add: [0, 1] };
+  var TRAY0 = { move1: 0, move2: 0, move3: 0, take: 0, add: 1 };
+  var TRAY_END = { move1: 0, move2: 0, move3: 0, take: 1, add: 0 };
 
   function counts(masks) {
     var d = MB.diff(P.cells, P.init, masks);
@@ -148,7 +185,7 @@
   function isOrig(key) { return isOn(P.init, key); }
 
   function taskText() {
-    return { move1: 'マッチを<b>1本</b>動かして 正しい式に', move2: 'マッチを<b>2本</b>動かして 正しい式に',
+    return { move1: 'マッチを<b>1本</b>動かして 正しい式に', move2: 'マッチを<b>2本</b>動かして 正しい式に', move3: 'マッチを<b>3本</b>動かして 正しい式に',
       take: 'マッチを<b>1本</b>取って 正しい式に', add: 'マッチを<b>1本</b>足して 正しい式に' }[P.type];
   }
 
@@ -273,7 +310,8 @@
     status('正解　' + r.text, 'ok');
     HM.sound.play('solve');
     HM.vibrate([15, 40, 25]);
-    setTimeout(finish, C.CLEAR_WAIT);
+    var mine = S;
+    setTimeout(function () { if (S === mine) finish(); }, C.CLEAR_WAIT); // 待っている間に ほかの問題を開いていたら 何もしない
   }
 
   function finish() {
@@ -291,7 +329,7 @@
     HM.store.maxStat(GID, 'fastest', -t); // 小さいほど よい → 負で 最大
     HM.store.addStat(GID, 'secs', t);
     var rec = { score: st, time: t, hints: S.hints, stage: mode === 'stage' ? idx + 1 : 0, ch: P.ch, type: P.type };
-    var before = MB.read(P.cells, P.init).text, after = MB.read(P.cells, S.masks).text;
+    var before = MB.show(P.cells, P.init), after = MB.read(P.cells, S.masks).text; // はじめの形は 式になっていないことがある（＝がない・2つ）
     var next = mode === 'stage' ? (idx + 1 < STAGES.length ? idx + 1 : firstUnsolved()) : firstUnsolved();
     cursor = next;
     var starHTML = '<div class="mb-stars" id="res-stars" aria-label="★' + st + '">' + [1, 2, 3].map(function (k) { return '<span class="' + (k <= st ? 'on' : '') + '">' + (k <= st ? '★' : '☆') + '</span>'; }).join('') + '</div>';
@@ -328,7 +366,7 @@
   }
 
   function quit() {
-    if (!S) return;
+    if (!S || S.done) return; // 解けた直後（結果が出るまでの間）は 中断しない（解いた記録を 落とさない）
     HM.sound.play('tap');
     clearInterval(timerT);
     HM.sound.bgmStop();
@@ -351,14 +389,38 @@
     var qx = ax + t * dx - px, qy = ay + t * dy - py;
     return Math.sqrt(qx * qx + qy * qy);
   }
-  function nearest(keys, pt, maxD) {
-    var best = null, bd = maxD;
+  /* いちばん近い位置。記号の場所は 棒が重なる（＋の よこ・たて、＝の 上下と たて）ので、
+   * 棒までの距離が 同じくらいなら「まん中が近いほう」を えらぶ（＝の上の段を ねらえば 上の よこ棒）。
+   * prefer(key) があれば、同じ記号の中で ほぼ重なっている候補（TIE 以内）は prefer が true のほうを えらぶ。 */
+  var TIE = 5, CENTER_W = 0.35;
+  function nearest(keys, pt, maxD, prefer) {
+    var best = null, bs = Infinity, cand = [];
     keys.forEach(function (k) {
       var a = k.split(':'), g = posGeom(P.cells, lay, +a[0], +a[1]);
       var d = segDist(pt.x, pt.y, g);
-      if (d < bd) { bd = d; best = k; }
+      if (d >= maxD) return;
+      var cx = g.x - pt.x, cy = g.y - pt.y;
+      var sc = d + CENTER_W * Math.sqrt(cx * cx + cy * cy);
+      if (P.cells[+a[0]] === 's' && +a[1] === 2) sc += 1.5; // まん中では よこ棒を 先に（たて棒は よこ棒と 同じ場所に 重なる）
+      cand.push([k, d, sc]);
+      if (sc < bs) { bs = sc; best = k; }
     });
+    if (best && prefer && P.cells[+best.split(':')[0]] === 's' && !prefer(best)) {
+      var cell = best.split(':')[0], alt = null, as = Infinity;
+      cand.forEach(function (c) {
+        if (c[0].split(':')[0] === cell && c[1] <= TIE && c[2] < as && prefer(c[0])) { alt = c[0]; as = c[2]; }
+      });
+      if (alt) best = alt;
+    }
     return best;
+  }
+  /* 記号の場所で、その棒を 取った／置いた あとの形が 記号（− ＋ ＝）として 読めるか */
+  function symValidAfter(key, without) {
+    var a = key.split(':'), i = +a[0], m = S.masks[i];
+    if (P.cells[i] !== 's') return false;
+    if (without && without !== 'tray' && +without.split(':')[0] === i) m &= ~(+without.split(':')[1]);
+    m ^= +a[1];
+    return !!MB.MASK_S[m];
   }
   function overTray(cx, cy) {
     var t = $('#mb-tray');
@@ -383,7 +445,7 @@
       var pt = svgPoint(cx, cy);
       var on = movableKeys().filter(function (k) { return isOn(S.masks, k); });
       if (!P.twist) { /* 記号は つまめないが、さわったら 知らせる */ }
-      from = nearest(on, pt, Math.max(24, C.PICK_PX * pt.k));
+      from = nearest(on, pt, Math.max(24, C.PICK_PX * pt.k), function (k) { return symValidAfter(k, null); }); // ＋の まん中を つまんだら たて棒（取ると −になるほう）
       if (!from) {
         if (!P.twist) {
           var syms = [];
@@ -411,7 +473,7 @@
     d.x = cx; d.y = cy;
     var pt = svgPoint(cx, cy - C.LIFT_PX);
     var empty = movableKeys().filter(function (k) { return !isOn(S.masks, k) || k === d.from; });
-    var hot = nearest(empty, pt, Math.max(30, C.SNAP_PX * pt.k));
+    var hot = nearest(empty, pt, Math.max(30, C.SNAP_PX * pt.k), function (k) { return k !== d.from && symValidAfter(k, d.from); }); // −の上に置くなら たて（＋になるほう）
     if (!hot && overTray(cx, cy - C.LIFT_PX / 2) && (P.type === 'take' || P.type === 'add')) hot = 'tray';
     var vert = d.vert;
     if (hot && hot !== 'tray') { var a = hot.split(':'); vert = posGeom(P.cells, lay, +a[0], +a[1]).v; }
@@ -648,6 +710,21 @@
     }
   });
   $('#modals').insertAdjacentHTML('beforeend', '<div class="modal" id="stages" hidden role="dialog" aria-modal="true" aria-labelledby="stages-title"><div class="sheet"><h2 id="stages-title">ステージ一覧</h2><div id="stages-body"></div><button class="btn wide" data-close>閉じる</button></div></div>');
+  /* 問題を入れかえた お知らせ（1回だけ。お手本が出ているときは 出さない） */
+  function stagesNews() {
+    var n = HM.store.getExtra(GID, 'stagesNews', 0);
+    if (typeof n !== 'number' || n < 1) return;
+    if (!HM.store.tutorialSeen(GID)) return; // お手本が先。お知らせは 次に開いたとき
+    var lost = n - 1;
+    $('#modals').insertAdjacentHTML('beforeend', '<div class="modal" id="mb-news" hidden role="dialog" aria-modal="true" aria-labelledby="mb-news-title"><div class="sheet">' +
+      '<h2 id="mb-news-title">問題を ' + REV.changed.length + '問 入れかえました</h2>' +
+      '<p class="mb-news-p">「＝が ない式」「＝が 2つある式」「3本動かす」など、ひらめきが いる問題を 入れました。</p>' +
+      '<p class="mb-news-p">入れかえた問題は ★とタイムが 最初からです' + (lost ? '（解いてあった ' + lost + '問）' : '') + '。<b>ほかの問題の記録は そのまま</b>です。</p>' +
+      '<p class="mb-news-nums">新しい問題：第 ' + REV.changed.join('・') + ' 問</p>' +
+      '<button class="btn wide primary" data-close id="mb-news-ok">わかった</button></div></div>');
+    HM.store.setExtra(GID, 'stagesNews', 0);
+    HM.openModal('mb-news');
+  }
   $('#stages').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.st-btn');
     if (!b || b.disabled) return;
@@ -677,11 +754,11 @@
 
   /* ---------- テスト用の窓口（遊びには使わない） ---------- */
   window.__mb = {
-    G: G, C: C, STAGES: STAGES,
+    G: G, C: C, STAGES: STAGES, REV: REV, ARCHIVE_KEY: ARCHIVE_KEY,
     state: function () {
       if (!S) return null;
       var r = MB.read(P.cells, S.masks), c = counts(S.masks);
-      return { text: r ? r.text : null, ok: r ? r.ok : false, rem: c.rem, add: c.add, tray: trayOf(S.masks), hints: S.hints, done: S.done, type: P.type, idx: S.idx, mode: playMode, hist: S.hist.length, dragging: !!S.drag, hot: S.drag ? S.drag.hot : null, hintKey: S.hintKey, hintSlot: S.hintSlot };
+      return { text: r ? r.text : null, ok: r ? r.ok : false, rem: c.rem, add: c.add, tray: trayOf(S.masks), hints: S.hints, done: S.done, type: P.type, idx: S.idx, mode: playMode, hist: S.hist.length, dragging: !!S.drag, hot: S.drag ? S.drag.hot : null, hintKey: S.hintKey, hintSlot: S.hintSlot, masks: S.masks.slice() };
     },
     move: function (from, to) { if (!S || S.done) return 'none'; var w = from === 'tray' ? canPick(from) : canPick(from); if (w) return w; var e = tryMove(from, to); render(); if (!e) afterMove(); return e; },
     /* 答えへの 手順（[from, to] の並び） */
@@ -704,4 +781,5 @@
   };
 
   G.firstTutorial();
+  stagesNews();
 })();

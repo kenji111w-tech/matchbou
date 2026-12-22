@@ -3,8 +3,9 @@
  *  数字の棒  a:上 b:右上 c:右下 d:下 e:左下 f:左上 g:中（電卓の形）
  *  記号の棒  M:中よこ V:たて T:上よこ B:下よこ  →  − = M、＋ = M+V、＝ = T+B
  *  （≠ は入れない：≠ にすると たいていの式が「成り立つ」ので、答えが1つにならない）
- * 問題の種類  move1：1本動かす / take：1本取る / add：1本足す / move2：2本動かす
- * twist（ひねり）のときだけ 記号の棒も 動かせる・記号の場所にも 置ける。 */
+ * 問題の種類  move1：1本動かす / take：1本取る / add：1本足す / move2：2本動かす / move3：3本動かす
+ * twist（ひねり）のときだけ 記号の棒も 動かせる・記号の場所にも 置ける。
+ * odd（手で作った問題だけ）：はじめの形が 式になっていない（＝が ない／2つ ある）。動かし方の決まりは 同じ。 */
 (function (root) {
   'use strict';
   var SEG = 'abcdefg';
@@ -51,6 +52,16 @@
     return { text: text, ok: l === r };
   }
 
+  /* 盤面を 文字に（式として 成り立たない・読めない形でも）。読めない形の所は ? */
+  function show(cells, masks) {
+    var s = '';
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i] === 'd') s += MASK_D[masks[i]] === undefined ? '?' : MASK_D[masks[i]];
+      else s += MASK_S[masks[i]] || '?';
+    }
+    return s;
+  }
+
   /* 位置の一覧。位置 = [セル番号, ビット]。twist でなければ 数字の棒だけ */
   function positions(cells, twist) {
     var out = [];
@@ -69,8 +80,8 @@
     var pos = positions(p.cells, p.twist);
     var on = [], off = [];
     pos.forEach(function (q) { (p.init[q[0]] & q[1] ? on : off).push(q); });
-    var nr = { move1: 1, move2: 2, take: 1, add: 0 }[p.type];
-    var na = { move1: 1, move2: 2, take: 0, add: 1 }[p.type];
+    var nr = { move1: 1, move2: 2, move3: 3, take: 1, add: 0 }[p.type];
+    var na = { move1: 1, move2: 2, move3: 3, take: 0, add: 1 }[p.type];
     var found = [];
     var m = p.init.slice();
     function test() {
@@ -89,13 +100,15 @@
     pickRem(0, nr);
     return found;
   }
-  /* 2本動かす問題は「1本で解けてしまう」ものも 数える */
+  /* 2本・3本動かす問題は「少ない本数で解けてしまう」ものも 数える */
   function isUnique(p) {
     var r0 = read(p.cells, p.init);
-    if (!r0 || r0.ok) return false; // はじめから 成り立っている・読めない は だめ
+    if (r0 ? r0.ok : !p.odd) return false; // はじめから 成り立っている・（odd でないのに）読めない は だめ
+    if (!r0 && show(p.cells, p.init).indexOf('?') >= 0) return false; // odd でも 数字・記号の形は そろっていること
     var s = solve(p, 2);
     if (s.length !== 1) return false;
-    if (p.type === 'move2' && solve({ cells: p.cells, init: p.init, type: 'move1', twist: p.twist }, 1).length) return false;
+    var less = { move2: ['move1'], move3: ['move1', 'move2'] }[p.type] || [];
+    for (var i = 0; i < less.length; i++) if (solve({ cells: p.cells, init: p.init, type: less[i], twist: p.twist }, 1).length) return false;
     return true;
   }
   /* 答えとの ちがい（取る棒・置く棒） */
@@ -195,9 +208,9 @@
 
   var MB = {
     SEG: SEG, SYM: SYM, D_MASK: D_MASK, MASK_D: MASK_D, MASK_S: MASK_S, SYM_MASK: SYM_MASK, CHAPTERS: CHAPTERS,
-    read: read, positions: positions, solve: solve, isUnique: isUnique, diff: diff, bits: bits,
+    read: read, show: show, positions: positions, solve: solve, isUnique: isUnique, diff: diff, bits: bits,
     makePuzzle: makePuzzle, dailyPuzzle: dailyPuzzle,
-    TYPE_LABEL: { move1: '1本動かす', move2: '2本動かす', take: '1本取る', add: '1本足す' }
+    TYPE_LABEL: { move1: '1本動かす', move2: '2本動かす', move3: '3本動かす', take: '1本取る', add: '1本足す' }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = MB;
   else root.MB = MB;

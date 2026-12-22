@@ -104,7 +104,7 @@ def py_solutions(p, typ):
     pos = [(i, 1 << b) for i, c in enumerate(cells) for b in range(7 if c == "d" else 4) if c == "d" or twist]
     on = [q for q in pos if init[q[0]] & q[1]]
     off = [q for q in pos if not init[q[0]] & q[1]]
-    nr, na = {"move1": (1, 1), "move2": (2, 2), "take": (1, 0), "add": (0, 1)}[typ]
+    nr, na = {"move1": (1, 1), "move2": (2, 2), "move3": (3, 3), "take": (1, 0), "add": (0, 1)}[typ]
     sols = []
     for rem in itertools.combinations(on, nr):
         for add in itertools.combinations(off, na):
@@ -175,23 +175,42 @@ def test_all_unique(browser, base):
         chs[p["ch"]] = chs.get(p["ch"], 0) + 1
     check("4章（1本動かす・取る/足す・2本動かす・ひねり）", sorted(chs) == [1, 2, 3, 4] and min(chs.values()) >= 20, chs)
     bad = []
+    plain4 = 0
     for i, p in enumerate(S):
-        if py_read(p["cells"], p["init"]) is not False:
+        r0 = py_read(p["cells"], p["init"])
+        if p.get("odd"):
+            # 式になっていない形（＝が ない・2つ）から始まる問題：数字・記号の形は そろっていて、＝が ちょうど1つ ではない
+            glyph_ok = all((m in DIGM) if c == "d" else (m in SYMM) for c, m in zip(p["cells"], p["init"]))
+            n_eq = sum(1 for c, m in zip(p["cells"], p["init"]) if c == "s" and m == 12)
+            if r0 is not None or not glyph_ok or n_eq == 1 or not p["twist"]:
+                bad.append((i, "odd の形が おかしい"))
+                continue
+        elif r0 is not False:
             bad.append((i, "はじめが 成り立つ/読めない"))
             continue
         sols = py_solutions(p, p["type"])
         if len(sols) != 1 or sols[0] != p["ans"]:
             bad.append((i, "答えの数 %d" % len(sols)))
-        if p["type"] == "move2" and py_solutions(p, "move1"):
+        if py_read(p["cells"], p["ans"]) is not True:
+            bad.append((i, "答えが 成り立たない"))
+        if p["type"] in ("move2", "move3") and py_solutions(p, "move1"):
             bad.append((i, "1本で解ける"))
+        if p["type"] == "move3" and py_solutions(p, "move2"):
+            bad.append((i, "2本で解ける"))
+        if p["ch"] != 4 and p["twist"] and not (p["ch"] == 2 and i >= 53):
+            bad.append((i, "ひねりでない章に 記号も動かせる問題（第2章の終わりの3問だけ）"))
+        if p["ch"] == 4 and not p["twist"]:
+            bad.append((i, "第4章なのに 記号が動かせない"))
         if p["ch"] == 4 and not any(c == "s" and a != b for c, a, b in zip(p["cells"], p["init"], p["ans"])):
-            bad.append((i, "ひねりなのに 記号が かわらない"))
-    check("全%d問：答えは ちょうど1通り・答えの式と一致（python の全探索）" % len(S), not bad, bad[:5])
+            plain4 += 1
+    check("全%d問：答えは ちょうど1通り・答えの式と一致・少ない本数では解けない（python の全探索）" % len(S), not bad, bad[:5])
+    check("第4章：記号が かわらない「ひっかけ」は 1〜2問だけ（%d問）" % plain4, 1 <= plain4 <= 2)
     keys = set(p["cells"] + str(p["init"]) + p["type"] for p in S)
     check("同じ問題がない", len(keys) == len(S))
     check("ゲームの js の検査でも 全問 答えは1つ", pg.evaluate("__mb.STAGES.every(function(p){return MB.isUnique(p)})"))
     types = set(p["type"] for p in S)
-    check("種類：1本動かす・1本取る・1本足す・2本動かす", types == {"move1", "take", "add", "move2"}, types)
+    check("種類：1本動かす・1本取る・1本足す・2本動かす・3本動かす", types == {"move1", "take", "add", "move2", "move3"}, types)
+    check("章の問題数は 30・26・26・26 のまま（番号は ずらさない）", [chs[k] for k in (1, 2, 3, 4)] == [30, 26, 26, 26], chs)
     # 今日の1問（30日ぶん）
     days = pg.evaluate("""(function(){var out=[];for(var i=0;i<30;i++){var d=HM.addDays('2026-12-13',i);
         out.push(MB.dailyPuzzle(d,HM.hash,HM.rng));}return out;})()""")
